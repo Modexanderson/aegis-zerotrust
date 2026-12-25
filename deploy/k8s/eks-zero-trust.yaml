@@ -1,0 +1,100 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: zerotrust-platform
+  labels:
+    security.aegis.zt/posture: strict
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: aegis-worker-sa
+  namespace: zerotrust-platform
+  annotations:
+    # AWS EKS IRSA: pods obtain short-lived STS credentials via OIDC — zero static AWS keys
+    eks.amazonaws.com/role-arn: arn:aws:iam::123456789012:role/aegis-zerotrust-eks-worker-irsa
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: zerotrust-platform
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-worker-to-sts-and-revocation-plane
+  namespace: zerotrust-platform
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/component: background-worker
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: gateway-sts
+      ports:
+        - protocol: TCP
+          port: 8000
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: redis-revocation
+      ports:
+        - protocol: TCP
+          port: 6379
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/component: rabbitmq-bus
+      ports:
+        - protocol: TCP
+          port: 5672
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aegis-gateway-sts
+  namespace: zerotrust-platform
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: gateway-sts
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: gateway-sts
+    spec:
+      serviceAccountName: aegis-worker-sa
+      automountServiceAccountToken: true
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: gateway
+          image: ghcr.io/modexanderson/aegis-zerotrust:1.0.0
+          ports:
+            - containerPort: 8000
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"

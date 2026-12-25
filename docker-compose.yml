@@ -1,0 +1,27 @@
+services:
+  gateway-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      AEGIS_MIGRATION_MODE: strict_zero_trust
+      REDIS_URL: redis://redis:6379/0
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+    depends_on:
+      - redis
+      - rabbitmq
+    read_only: true
+    tmpfs:
+      - /tmp
+
+  redis:
+    image: redis:7.2-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
