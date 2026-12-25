@@ -82,12 +82,11 @@ resource "auth0_resource_server_scopes" "platform_scopes" {
 
 # 2. Interactive User Web/SPA Application (OIDC Authorization Code + PKCE, No Implicit Tokens)
 resource "auth0_client" "web_spa" {
-  name                = "aegis-portal-spa-${var.environment}"
-  app_type            = "spa"
-  oidc_conformant     = true
-  is_first_party      = true
-  grant_types         = ["authorization_code", "refresh_token"]
-  token_endpoint_auth_method = "none"
+  name            = "aegis-portal-spa-${var.environment}"
+  app_type        = "spa"
+  oidc_conformant = true
+  is_first_party  = true
+  grant_types     = ["authorization_code", "refresh_token"]
 
   jwt_configuration {
     alg                 = "RS256"
@@ -107,12 +106,11 @@ resource "auth0_client" "web_spa" {
 
 # 3. EKS Background Worker Pool M2M Identity (Least-Privilege: sts:token-exchange ONLY)
 resource "auth0_client" "worker_pool_m2m" {
-  name                       = "aegis-eks-worker-pool-m2m-${var.environment}"
-  app_type                   = "non_interactive"
-  oidc_conformant            = true
-  is_first_party             = true
-  grant_types                = ["client_credentials"]
-  token_endpoint_auth_method = "client_secret_post"
+  name            = "aegis-eks-worker-pool-m2m-${var.environment}"
+  app_type        = "non_interactive"
+  oidc_conformant = true
+  is_first_party  = true
+  grant_types     = ["client_credentials"]
 
   jwt_configuration {
     alg                 = "RS256"
@@ -133,14 +131,12 @@ resource "auth0_connection" "microsoft_entra_id" {
   strategy = "waad"
 
   options {
-    domain                 = var.entra_tenant_domain
-    client_id              = var.entra_client_id
-    client_secret          = var.entra_client_secret
-    use_wsfed              = false
-    waad_protocol          = "openid-connect"
-    api_enable_users       = true
-    basic_profile          = true
-    ext_groups             = true
+    domain                                 = var.entra_tenant_domain
+    client_id                              = var.entra_client_id
+    client_secret                          = var.entra_client_secret
+    use_wsfed                              = false
+    waad_protocol                          = "openid-connect"
+    api_enable_users                       = true
     should_trust_email_verified_connection = "always_set_emails_as_verified"
   }
 }
@@ -178,3 +174,4 @@ output "resource_server_id" {
 output "worker_m2m_client_id" {
   value = auth0_client.worker_pool_m2m.client_id
 }
+
