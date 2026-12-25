@@ -2,7 +2,7 @@
 
 **Enterprise Zero Trust Security Architecture & Python SDK for Distributed Microservices** — Auth0 + Microsoft Entra ID OIDC verification, **RFC 8693 Delegated Token Exchange** for long-running (20h+) background jobs, M2M & Proof-of-Possession unattended device identity, SHA-256 hash-chained **CQRS/Event-Sourcing** audit ledger, FastAPI & Flask middleware, and **Auth0 + AWS EKS Terraform** modules.
 
-[![CI & Security Validation](https://github.com/modexanderson/aegis-zerotrust/actions/workflows/ci.yml/badge.svg)](https://github.com/modexanderson/aegis-zerotrust/actions)
+[![CI & Security Validation](https://github.com/Modexanderson/aegis-zerotrust/actions/workflows/ci.yml/badge.svg)](https://github.com/Modexanderson/aegis-zerotrust/actions)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
 [![Terraform 1.6+](https://img.shields.io/badge/terraform-Auth0%20%2B%20AWS%20EKS-7B42BC.svg)](./terraform)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](./LICENSE)
@@ -55,18 +55,18 @@ flowchart TB
         DDB[("DynamoDB Event Store<br/>(SHA-256 Hash-Chained CQRS)")]
     end
 
-    Entra -->|OIDC Federation| Auth0
-    SPA -->|10m Bearer JWT| GW
-    Device -->|Bearer + X-Device-Public-JWK| GW
-    GW -->|1. Create Attenuated ExecutionGrant| STS
-    Worker -->|2. M2M Token + Grant ID| STS
-    STS -->|3. 5m Stage JWT (sub=user, act=worker)| Worker
-    Worker -->|4. Stage JWT| GW
-    Worker -->|4. Stage JWT| Legacy
-    GW <-->|Pipelined Check <1ms| Redis
-    STS <-->|Check & Append Events| DDB
-    STS -->|Publish RevocationSignal| RMQ
-    RMQ -->|Immediate Mid-Job Abort| Worker
+    Entra -->|"OIDC Federation"| Auth0
+    SPA -->|"10m Bearer JWT"| GW
+    Device -->|"Bearer + X-Device-Public-JWK"| GW
+    GW -->|"1. Create Attenuated ExecutionGrant"| STS
+    Worker -->|"2. M2M Token + Grant ID"| STS
+    STS -->|"3. 5m Stage JWT - sub=user, act=worker"| Worker
+    Worker -->|"4. Stage JWT"| GW
+    Worker -->|"4. Stage JWT"| Legacy
+    GW <-->|"Pipelined Check under 1ms"| Redis
+    STS <-->|"Check and Append Events"| DDB
+    STS -->|"Publish RevocationSignal"| RMQ
+    RMQ -->|"Immediate Mid-Job Abort"| Worker
 ```
 
 ### Solving the 20-Hour Background Job vs. 10-Minute JWT Problem
@@ -120,7 +120,7 @@ sequenceDiagram
 ### Installation
 
 ```bash
-git clone https://github.com/modexanderson/aegis-zerotrust.git
+git clone https://github.com/Modexanderson/aegis-zerotrust.git
 cd aegis-zerotrust
 pip install -e ".[dev]"
 ```
@@ -236,4 +236,4 @@ See [docs/PHASE1_ARCHITECTURE_SPEC.md](./docs/PHASE1_ARCHITECTURE_SPEC.md) for t
 
 ## License
 
-MIT © [Mordecai Shekwogaza](https://github.com/modexanderson)
+MIT © [Mordecai Shekwogaza](https://github.com/Modexanderson)
